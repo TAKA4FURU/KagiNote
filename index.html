@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KagiNote">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#16181f">
+<title>KagiNote</title>
+<style>
+:root{--bg:#16181f;--panel:#1f222b;--panel2:#262a35;--line:#323745;--text:#e8eaf0;--sub:#9aa1b0;--accent:#8ab8ff;--accent2:#5d8fe0;--warn:#ff8a7a;--ok:#7fd8a4;--mark:#ffd36a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+input,textarea{font-size:16px}
+.hidden{display:none!important}
+a{color:var(--accent)}
+.screen{min-height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.center{max-width:460px;margin:0 auto;padding:32px 20px}
+.logo{font-size:28px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.ver{font-size:12px;color:var(--sub);font-weight:400}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+label{display:block;font-size:13px;color:var(--sub);margin:14px 0 6px}
+.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}
+.field:focus{border-color:var(--accent2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:11px 16px;background:var(--accent2);color:#fff;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.wide{width:100%;margin-top:18px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500}
+.btn.danger{background:transparent;border:1px solid #5a3333;color:var(--warn);font-weight:500}
+.btn.small{padding:7px 11px;font-size:14px}
+.msg{min-height:1.4em;margin-top:12px;font-size:14px}
+.msg.err{color:var(--warn)}
+.help{font-size:13px;color:var(--sub);line-height:1.7}
+.help ol{padding-left:1.3em;margin:6px 0}
+.help code{background:var(--panel2);padding:1px 5px;border-radius:5px;color:var(--text)}
+details summary{cursor:pointer;color:var(--accent);font-size:14px}
+
+/* app */
+#app{display:flex;flex-direction:column;height:100%;min-height:0}
+header.top{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel)}
+header.top .logo{font-size:18px}
+.spacer{flex:1}
+#status{font-size:12px;color:var(--sub);background:none;border:0;padding:4px 6px;cursor:pointer;white-space:nowrap}
+#status.ok{color:var(--ok)} #status.err,#status.dirty{color:var(--warn)}
+.iconbtn{background:none;border:1px solid var(--line);border-radius:9px;padding:6px 9px;cursor:pointer;font-size:15px}
+main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;min-height:0}
+.view{max-width:720px;margin:0 auto;padding:14px 14px 30px}
+nav.tabs{display:flex;border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:0;padding:10px 0 12px;color:var(--sub);font-size:13px;cursor:pointer}
+nav.tabs button b{display:block;font-size:20px;font-weight:400;margin-bottom:2px}
+nav.tabs button.on{color:var(--accent)}
+
+/* calendar */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhead h2{margin:0;font-size:19px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dow{text-align:center;font-size:12px;color:var(--sub);padding:4px 0}
+.cal .dow.sun,.cal .day.sun .n{color:#ff9d9d} .cal .dow.sat,.cal .day.sat .n{color:#9dc3ff}
+.day{aspect-ratio:1/1;background:var(--panel);border:1px solid transparent;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}
+.day.empty{background:transparent;cursor:default}
+.day.today{border-color:var(--accent2)}
+.day .n{font-size:15px}
+.day .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.day .dot.none{background:transparent}
+.sec{font-size:13px;color:var(--sub);margin:22px 0 8px}
+
+/* list */
+.item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.item .h{display:flex;gap:8px;align-items:baseline}
+.item .h .t{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .h .d{font-size:12px;color:var(--sub);white-space:nowrap}
+.item .s{font-size:14px;color:var(--sub);margin-top:5px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:12px;background:var(--panel2);border:1px solid var(--line);color:var(--accent);border-radius:999px;padding:2px 9px;cursor:pointer}
+.tag.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+mark{background:var(--mark);color:#222;border-radius:3px;padding:0 1px}
+.empty-note{color:var(--sub);text-align:center;padding:30px 0;font-size:14px}
+
+/* editor */
+#editor{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:10}
+#editor header{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel)}
+#ed-heading{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ed-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.edwrap{max-width:720px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}
+#ed-title{font-size:20px;font-weight:700;border:0;background:transparent;padding:6px 0;width:100%;outline:none}
+#ed-tags{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:8px 0;width:100%;outline:none;font-size:15px;color:var(--accent)}
+#ed-body{width:100%;min-height:45vh;border:0;background:transparent;outline:none;resize:none;line-height:1.8;padding:12px 0;font-size:16px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:6px}
+.thumb{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:var(--panel2)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.thumb .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:14px;line-height:26px;padding:0}
+.thumb .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub)}
+.edfoot{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+#viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.searchbox{display:flex;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:6px 11px;font-size:14px;cursor:pointer;color:var(--sub);display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button small{font-size:10px;opacity:.8}
+.seg button.on{background:var(--accent2);color:#fff}
+</style>
+</head>
+<body>
+
+<!-- 初期設定 -->
+<div id="setup" class="screen hidden">
+  <div class="center">
+    <div class="logo">🔐 KagiNote <span class="ver" data-ver></span></div>
+    <p class="help">誰にも読めない日記・メモ帳。書いた内容はこの端末の中で暗号化してから、あなたの非公開GitHubリポジトリに保存します。</p>
+    <div class="card">
+      <details>
+        <summary>準備の手順（最初に1回だけ）</summary>
+        <div class="help">
+          <ol>
+            <li><a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a> で <b>Private</b> のリポジトリを作る（例：<code>KagiNote-data</code>）。中身は空でOK。</li>
+            <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained トークン作成ページ</a>を開く。</li>
+            <li>Repository access → <b>Only select repositories</b> → 1で作ったリポジトリだけを選ぶ。</li>
+            <li>Permissions → Repository permissions → <b>Contents</b> を <b>Read and write</b> にする。</li>
+            <li>Expiration（有効期限）は好みで。切れたら作り直して、この画面で入れ直します。</li>
+            <li>作成されたトークン（<code>github_pat_…</code>）をコピーして下に貼る。</li>
+          </ol>
+          スマホでも同じリポジトリ名・トークン・パスワードを入れれば、同じ日記が開けます。
+        </div>
+      </details>
+      <label>保存先リポジトリ（ユーザー名/リポジトリ名）</label>
+      <input id="su-repo" class="field" placeholder="TAKA4FURU/KagiNote-data" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label>GitHubトークン</label>
+      <input id="su-token" class="field" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label>パスワード（8文字以上）</label>
+      <input id="su-pw" class="field" type="password" autocomplete="new-password">
+      <label>パスワード確認（はじめて作るときだけ）</label>
+      <input id="su-pw2" class="field" type="password" autocomplete="new-password">
+      <p class="help" style="margin-top:10px">⚠ パスワードを忘れると、誰にも（あなた自身にも）日記を復元できません。</p>
+      <button id="su-go" class="btn wide">はじめる</button>
+      <div id="su-msg" class="msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ロック解除 -->
+<div id="unlock" class="screen hidden">
+  <div class="center">
+    <div class="logo">🔐 KagiNote <span class="ver" data-ver></span></div>
+    <div class="card">
+      <label>パスワード</label>
+      <input id="ul-pw" class="field" type="password" autocomplete="current-password">
+      <button id="ul-go" class="btn wide">ひらく</button>
+      <div id="ul-msg" class="msg"></div>
+    </div>
+    <p class="help" style="margin-top:24px;text-align:center">
+      <a href="#" id="ul-reset">この端末の接続設定を削除する</a><br>
+      <span style="font-size:12px">（日記そのものは消えません。トークンを入れ直したいときに使います）</span>
+    </p>
+  </div>
+</div>
+
+<!-- アプリ本体 -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="logo">🔐 KagiNote <span class="ver" data-ver></span></div>
+    <div class="spacer"></div>
+    <button id="status" title="タップで同期"></button>
+    <button id="lock" class="iconbtn" title="ロック">🔒</button>
+  </header>
+  <main id="main">
+    <div id="v-diary" class="view">
+      <div class="calhead">
+        <button class="iconbtn" id="cal-prev">‹</button>
+        <h2 id="cal-title"></h2>
+        <button class="iconbtn" id="cal-next">›</button>
+      </div>
+      <div style="text-align:center;margin:-4px 0 10px"><button class="btn ghost small" id="cal-today">今日の日記を書く</button></div>
+      <div class="cal" id="cal"></div>
+      <div class="sec" id="cal-listhead"></div>
+      <div id="cal-list"></div>
+    </div>
+    <div id="v-memo" class="view hidden">
+      <button class="btn wide" id="memo-new" style="margin-top:0">＋ 新しいメモ</button>
+      <div class="sec">メモ一覧（更新が新しい順）</div>
+      <div id="memo-list"></div>
+    </div>
+    <div id="v-search" class="view hidden">
+      <div class="searchbox"><input id="q" class="field" type="search" placeholder="キーワードで検索（スペースでAND）"></div>
+      <div class="tags" id="tagcloud" style="margin-top:10px"></div>
+      <div class="sec" id="res-head"></div>
+      <div id="results"></div>
+    </div>
+  </main>
+  <nav class="tabs">
+    <button data-tab="diary" class="on"><b>📅</b>日記</button>
+    <button data-tab="memo"><b>📝</b>メモ</button>
+    <button data-tab="search"><b>🔍</b>検索</button>
+  </nav>
+</div>
+
+<!-- エディタ -->
+<div id="editor" class="hidden">
+  <header>
+    <button class="iconbtn" id="ed-back">←</button>
+    <div id="ed-heading"></div>
+    <button class="iconbtn" id="ed-del" title="削除">🗑</button>
+  </header>
+  <div id="ed-scroll">
+    <div class="edwrap">
+      <input id="ed-title" placeholder="タイトル" autocomplete="off">
+      <input id="ed-tags" placeholder="#タグ（スペース区切り）" autocomplete="off" autocapitalize="off">
+      <textarea id="ed-body" placeholder="ここに書く…"></textarea>
+      <div class="photos" id="ed-photos"></div>
+      <div class="edfoot">
+        <button class="btn ghost small" id="ed-addphoto">📷 写真を追加</button>
+        <div class="seg" id="ed-size" title="写真のサイズ">
+          <button data-size="L">大<small>1280</small></button><button data-size="M">中<small>640</small></button><button data-size="S">小<small>320</small></button>
+        </div>
+        <span class="help" id="ed-note"></span>
+      </div>
+      <input type="file" id="ed-file" accept="image/*" multiple class="hidden">
+    </div>
+  </div>
+</div>
+
+<div id="viewer" class="hidden"><img alt=""></div>
+
+<script>
+'use strict';
+const APP = 'KagiNote';
+const VERSION = '0.2';
+const ITER = 600000;              // PBKDF2 反復回数
+const LS_CFG = 'kaginote.cfg';
+const DATA_PATH = 'data/index.bin';
+const META_PATH = 'meta.json';
+const IMG_SIZES = { L:1280, M:640, S:320 }, IMG_Q = 0.8;
+const LS_IMGSIZE = 'kaginote.imgsize';
+let imgSize = localStorage.getItem(LS_IMGSIZE) || 'L'; if (!IMG_SIZES[imgSize]) imgSize = 'L';
+
+const $ = s => document.querySelector(s);
+const te = new TextEncoder(), td = new TextDecoder();
+const S = { cfg:null, key:null, token:null, data:null, sha:null, dirty:false, syncing:false, again:false,
+  timer:null, pullTimer:null, editSeq:0, tab:'diary', month:null, cur:null, imgCache:new Map(), tagFilter:null };
+
+document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + VERSION);
+
+/* ---------- ユーティリティ ---------- */
+function b64(bytes){ let s=''; const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  for (let i=0;i<b.length;i+=0x8000) s += String.fromCharCode.apply(null, b.subarray(i,i+0x8000)); return btoa(s); }
+function unb64(s){ const bin = atob(s); const u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function newId(){ const b = crypto.getRandomValues(new Uint8Array(8)); return Date.now().toString(36) + Array.from(b, x=>x.toString(16).padStart(2,'0')).join(''); }
+function ymd(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+const DOW = ['日','月','火','水','木','金','土'];
+function dateLabel(s){ const [y,m,d] = s.split('-').map(Number); const dt = new Date(y,m-1,d); return `${y}年${m}月${d}日（${DOW[dt.getDay()]}）`; }
+function timeLabel(t){ const d = new Date(t); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function parseTags(s){ return [...new Set(s.split(/[\s,、，　]+/).map(t => t.replace(/^#+/,'').trim()).filter(Boolean))]; }
+function show(id){ for (const s of ['setup','unlock','app']) $('#'+s).classList.toggle('hidden', s!==id); }
+function msg(el, text, err){ const m=$(el); m.textContent=text||''; m.classList.toggle('err', !!err); }
+
+/* ---------- 暗号 ---------- */
+async function deriveKey(pw, salt, iter){
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function encBytes(key, bytes){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, bytes));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out;
+}
+async function decBytes(key, bytes){
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:bytes.slice(0,12)}, key, bytes.slice(12)));
+}
+
+/* ---------- GitHub API ---------- */
+async function ghFetch(url, opt={}){
+  const headers = { Authorization:'Bearer '+S.token, Accept: opt.accept || 'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' };
+  if (opt.body) headers['Content-Type'] = 'application/json';
+  let r;
+  try { r = await fetch('https://api.github.com' + url, { method:opt.method||'GET', headers, body: opt.body ? JSON.stringify(opt.body) : undefined, cache:'no-store' }); }
+  catch(e){ throw new Error('通信できません（オフライン？）'); }
+  if (r.status === 401) throw new Error('トークンが無効か期限切れです');
+  return r;
+}
+const cpath = p => `/repos/${S.cfg.owner}/${S.cfg.repo}/contents/${p}`;
+async function getFile(path){
+  const r = await ghFetch(cpath(path));
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`読み込み失敗 (${r.status})`);
+  const j = await r.json();
+  let bytes;
+  if (j.encoding === 'base64' && j.content) bytes = unb64(j.content.replace(/\s/g,''));
+  else {
+    const r2 = await ghFetch(cpath(path), {accept:'application/vnd.github.raw'});
+    if (!r2.ok) throw new Error(`読み込み失敗 (${r2.status})`);
+    bytes = new Uint8Array(await r2.arrayBuffer());
+  }
+  return { sha:j.sha, bytes };
+}
+async function putFile(path, bytes, sha, message){
+  const body = { message: message || 'update', content: b64(bytes) };
+  if (sha) body.sha = sha;
+  const r = await ghFetch(cpath(path), {method:'PUT', body});
+  if (r.status === 409 || r.status === 422) { const e = new Error('conflict'); e.conflict = true; throw e; }
+  if (!r.ok) throw new Error(`保存失敗 (${r.status})`);
+  const j = await r.json(); return j.content.sha;
+}
+async function delFile(path){
+  try {
+    const r = await ghFetch(cpath(path)); if (!r.ok) return;
+    const j = await r.json();
+    await ghFetch(cpath(path), {method:'DELETE', body:{message:'delete', sha:j.sha}});
+  } catch(e){ /* 失敗しても致命的ではない */ }
+}
+
+/* ---------- 初期設定 ---------- */
+async function doSetup(){
+  const btn = $('#su-go');
+  const m = $('#su-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'').match(/^([\w.-]+)\/([\w.-]+)$/);
+  const tok = $('#su-token').value.trim(), pw = $('#su-pw').value, pw2 = $('#su-pw2').value;
+  if (!m) return msg('#su-msg','リポジトリは「ユーザー名/リポジトリ名」の形で入れてください', true);
+  if (!tok) return msg('#su-msg','トークンを入れてください', true);
+  if (!pw) return msg('#su-msg','パスワードを入れてください', true);
+  btn.disabled = true; msg('#su-msg','確認中…');
+  try {
+    S.cfg = { owner:m[1], repo:m[2] }; S.token = tok;
+    const ri = await ghFetch(`/repos/${m[1]}/${m[2]}`);
+    if (!ri.ok) throw new Error('リポジトリにアクセスできません。名前とトークンの権限を確認してください');
+    const rj = await ri.json();
+    if (!rj.private) throw new Error('このリポジトリは公開（Public）になっています。Privateのリポジトリを使ってください');
+    const meta = await getFile(META_PATH);
+    let salt, iter, key;
+    if (!meta) {
+      if (pw.length < 8) throw new Error('パスワードは8文字以上にしてください');
+      if (pw !== pw2) throw new Error('確認用パスワードが一致しません');
+      msg('#su-msg','鍵を作成中…');
+      salt = crypto.getRandomValues(new Uint8Array(16)); iter = ITER;
+      key = await deriveKey(pw, salt, iter);
+      const check = await encBytes(key, te.encode('KagiNote-ok'));
+      const metaJson = { app:APP, format:1, kdf:'PBKDF2-SHA256', cipher:'AES-256-GCM', salt:b64(salt), iter, check:b64(check) };
+      await putFile(META_PATH, te.encode(JSON.stringify(metaJson, null, 2)), null, 'init');
+    } else {
+      msg('#su-msg','パスワードを確認中…');
+      const mj = JSON.parse(td.decode(meta.bytes));
+      salt = unb64(mj.salt); iter = mj.iter;
+      key = await deriveKey(pw, salt, iter);
+      try { await decBytes(key, unb64(mj.check)); } catch(e){ throw new Error('パスワードが違います（このリポジトリは別のパスワードで作られています）'); }
+    }
+    const encTok = await encBytes(key, te.encode(tok));
+    S.cfg = { owner:m[1], repo:m[2], salt:b64(salt), iter, tok:b64(encTok) };
+    localStorage.setItem(LS_CFG, JSON.stringify(S.cfg));
+    S.key = key;
+    $('#su-token').value = $('#su-pw').value = $('#su-pw2').value = '';
+    msg('#su-msg','');
+    await openVault();
+  } catch(e){
+    S.token = null; S.key = null;
+    msg('#su-msg', e.message, true);
+  } finally { btn.disabled = false; }
+}
+
+/* ---------- ロック解除 ---------- */
+async function doUnlock(){
+  const btn = $('#ul-go'), pw = $('#ul-pw').value;
+  if (!pw) return;
+  btn.disabled = true; msg('#ul-msg','解錠中…');
+  try {
+    const key = await deriveKey(pw, unb64(S.cfg.salt), S.cfg.iter);
+    let tok;
+    try { tok = td.decode(await decBytes(key, unb64(S.cfg.tok))); } catch(e){ throw new Error('パスワードが違います'); }
+    S.key = key; S.token = tok;
+    $('#ul-pw').value = '';
+    msg('#ul-msg','');
+    await openVault();
+  } catch(e){
+    S.key = null; S.token = null;
+    msg('#ul-msg', e.message, true);
+  } finally { btn.disabled = false; }
+}
+
+async function openVault(){
+  msg('#ul-msg','読み込み中…'); msg('#su-msg','読み込み中…');
+  S.data = null; S.sha = null; S.dirty = false;
+  await pull();
+  msg('#ul-msg',''); msg('#su-msg','');
+  const now = new Date(); S.month = [now.getFullYear(), now.getMonth()];
+  show('app'); setTab('diary'); setStatus('ok');
+  clearInterval(S.pullTimer);
+  S.pullTimer = setInterval(bgPull, 60000);
+}
+
+async function lock(){
+  if (S.dirty) { await sync(); if (S.dirty && !confirm('まだ同期できていない変更があります。ロックすると失われます。ロックしますか？')) return; }
+  clearInterval(S.pullTimer); clearTimeout(S.timer);
+  if (!$('#editor').classList.contains('hidden')) { $('#editor').classList.add('hidden'); }
+  for (const u of S.imgCache.values()) URL.revokeObjectURL(u);
+  S.imgCache.clear();
+  S.key = null; S.token = null; S.data = null; S.sha = null; S.cur = null; S.dirty = false;
+  $('#ed-body').value = $('#ed-title').value = $('#ed-tags').value = '';
+  ['#cal','#cal-list','#memo-list','#results','#tagcloud','#ed-photos'].forEach(s => $(s).innerHTML = '');
+  show('unlock'); $('#ul-pw').focus();
+}
+
+/* ---------- 同期 ---------- */
+function merge(local, remote){
+  const out = { v:1, entries:{ ...remote.entries } }; let localNewer = false;
+  for (const [id, e] of Object.entries(local.entries)) {
+    const r = remote.entries[id];
+    if (!r || (e.updated||0) > (r.updated||0)) { out.entries[id] = e; localNewer = true; }
+  }
+  return { out, localNewer };
+}
+async function pull(){
+  const f = await getFile(DATA_PATH);
+  let remote = { v:1, entries:{} }, sha = null;
+  if (f) {
+    try { remote = JSON.parse(td.decode(await decBytes(S.key, f.bytes))); }
+    catch(e){ throw new Error('データを復号できません（パスワードが違う可能性）'); }
+    sha = f.sha;
+  }
+  if (S.data) { const { out, localNewer } = merge(S.data, remote); S.data = out; if (localNewer) S.dirty = true; }
+  else S.data = remote;
+  S.sha = sha;
+}
+async function bgPull(){
+  if (!S.key || S.syncing || S.dirty) return;
+  try {
+    S.syncing = true;
+    const before = JSON.stringify(S.data);
+    await pull();
+    if (JSON.stringify(S.data) !== before) { renderCurrent(); refreshEditorIfStale(); }
+    setStatus(S.dirty ? 'dirty' : 'ok');
+  } catch(e){ setStatus('err', e.message); }
+  finally { S.syncing = false; if (S.dirty) scheduleSync(500); }
+}
+function markDirty(){ S.dirty = true; S.editSeq++; if (S.syncing) S.again = true; setStatus('dirty'); scheduleSync(1500); }
+function scheduleSync(ms){ clearTimeout(S.timer); S.timer = setTimeout(sync, ms); }
+async function sync(){
+  if (!S.key) return;
+  if (S.syncing) { S.again = true; return; }
+  clearTimeout(S.timer);
+  S.syncing = true; setStatus('sync');
+  try {
+    for (let i=0; i<5 && S.dirty; i++) {
+      const seq = S.editSeq;
+      const bytes = await encBytes(S.key, te.encode(JSON.stringify(S.data)));
+      try {
+        S.sha = await putFile(DATA_PATH, bytes, S.sha, 'update');
+        if (S.editSeq === seq) S.dirty = false;
+      } catch(e){
+        if (e.conflict) { await pull(); renderCurrent(); continue; }
+        throw e;
+      }
+    }
+    setStatus(S.dirty ? 'dirty' : 'ok');
+  } catch(e){ setStatus('err', e.message); }
+  finally {
+    S.syncing = false;
+    if (S.again) { S.again = false; if (S.dirty) scheduleSync(800); }
+  }
+}
+function setStatus(kind, text){
+  const el = $('#status'); el.className = kind;
+  el.textContent = text ? '⚠ ' + text : ({ ok:'✓ 同期済み', sync:'… 同期中', dirty:'● 未保存', err:'⚠ 同期エラー' })[kind];
+}
+
+/* ---------- データ操作 ---------- */
+const live = () => Object.values(S.data.entries).filter(e => !e.deleted);
+function diariesOn(date){ return live().filter(e => e.type==='diary' && e.date===date).sort((a,b)=>b.updated-a.updated); }
+function isEmptyEntry(e){ return !e.body?.trim() && !e.title?.trim() && !(e.tags||[]).length && !(e.images||[]).length; }
+function mutateCur(fn){
+  let e = S.data.entries[S.cur.id];
+  const now = Date.now();
+  e = e ? { ...e } : { id:S.cur.id, type:S.cur.type, date:S.cur.date||null, title:'', body:'', tags:[], images:[], created:now };
+  fn(e); e.updated = now;
+  S.data.entries[e.id] = e; S.cur.loaded = now;
+  markDirty();
+  return e;
+}
+function removeEntry(id){
+  const e = S.data.entries[id]; if (!e) return;
+  (e.images||[]).forEach(img => delFile(`img/${img}.bin`));
+  S.data.entries[id] = { id, deleted:true, updated:Date.now() };
+  markDirty();
+}
+
+/* ---------- 表示 ---------- */
+function setTab(t){
+  S.tab = t;
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===t));
+  for (const v of ['diary','memo','search']) $('#v-'+v).classList.toggle('hidden', v!==t);
+  renderCurrent();
+  $('#main').scrollTop = 0;
+}
+function renderCurrent(){ if (!S.data) return; if (S.tab==='diary') renderDiary(); else if (S.tab==='memo') renderMemo(); else renderSearch(); }
+
+function snippet(text, q){
+  text = (text||'').replace(/\s+/g,' ').trim();
+  if (!q) return esc(text.slice(0,120));
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const low = text.toLowerCase();
+  let pos = -1; for (const w of words){ const p = low.indexOf(w); if (p>=0 && (pos<0 || p<pos)) pos = p; }
+  const start = Math.max(0, pos - 30);
+  let s = esc((start>0?'…':'') + text.slice(start, start+120));
+  for (const w of words) { const re = new RegExp(esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi'); s = s.replace(re, m => `<mark>${m}</mark>`); }
+  return s;
+}
+function itemHTML(e, q){
+  const head = e.type==='diary' ? `📅 ${esc(dateLabel(e.date))}` : `📝 ${esc(e.title || '（無題）')}`;
+  const pics = (e.images||[]).length ? ` 📷${e.images.length}` : '';
+  const tags = (e.tags||[]).length ? `<div class="tags">${e.tags.map(t=>`<span class="tag" data-tag="${esc(t)}">#${esc(t)}</span>`).join('')}</div>` : '';
+  return `<div class="item" data-id="${esc(e.id)}"><div class="h"><span class="t">${head}</span><span class="d">${timeLabel(e.updated)}${pics}</span></div>
+    <div class="s">${snippet(e.body, q) || '<span style="opacity:.6">（本文なし）</span>'}</div>${tags}</div>`;
+}
+
+function renderDiary(){
+  const [y, m] = S.month;
+  $('#cal-title').textContent = `${y}年${m+1}月`;
+  const first = new Date(y, m, 1).getDay(), days = new Date(y, m+1, 0).getDate();
+  const today = ymd(new Date());
+  const has = new Set(live().filter(e => e.type==='diary').map(e => e.date));
+  let h = DOW.map((d,i)=>`<div class="dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
+  for (let i=0;i<first;i++) h += '<div class="day empty"></div>';
+  for (let d=1; d<=days; d++) {
+    const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const w = (first + d - 1) % 7;
+    h += `<button class="day ${ds===today?'today':''} ${w===0?'sun':w===6?'sat':''}" data-date="${ds}"><span class="n">${d}</span><span class="dot ${has.has(ds)?'':'none'}"></span></button>`;
+  }
+  $('#cal').innerHTML = h;
+  const prefix = `${y}-${String(m+1).padStart(2,'0')}-`;
+  const list = live().filter(e => e.type==='diary' && e.date?.startsWith(prefix)).sort((a,b)=> b.date.localeCompare(a.date) || b.updated-a.updated);
+  $('#cal-listhead').textContent = `この月の日記（${list.length}件）`;
+  $('#cal-list').innerHTML = list.length ? list.map(e => itemHTML(e)).join('') : '<div class="empty-note">日付をタップして書きはじめましょう</div>';
+}
+function renderMemo(){
+  const list = live().filter(e => e.type==='memo').sort((a,b)=>b.updated-a.updated);
+  $('#memo-list').innerHTML = list.length ? list.map(e => itemHTML(e)).join('') : '<div class="empty-note">まだメモはありません</div>';
+}
+function renderSearch(){
+  const q = $('#q').value.trim();
+  const all = live();
+  const counts = {};
+  all.forEach(e => (e.tags||[]).forEach(t => counts[t] = (counts[t]||0)+1));
+  const tagList = Object.entries(counts).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
+  if (S.tagFilter && !counts[S.tagFilter]) S.tagFilter = null;
+  $('#tagcloud').innerHTML = tagList.map(([t,n]) => `<span class="tag ${S.tagFilter===t?'on':''}" data-tag="${esc(t)}">#${esc(t)} ${n}</span>`).join('');
+  if (!q && !S.tagFilter) { $('#res-head').textContent = tagList.length ? 'タグをタップするか、キーワードを入れてください' : 'キーワードを入れてください'; $('#results').innerHTML=''; return; }
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const res = all.filter(e => {
+    if (S.tagFilter && !(e.tags||[]).includes(S.tagFilter)) return false;
+    const hay = [e.title, e.body, (e.tags||[]).join(' '), e.date ? dateLabel(e.date) + ' ' + e.date : ''].join(' ').toLowerCase();
+    return words.every(w => hay.includes(w));
+  }).sort((a,b) => (b.date||ymd(new Date(b.updated))).localeCompare(a.date||ymd(new Date(a.updated))) || b.updated-a.updated);
+  $('#res-head').textContent = `${res.length}件` + (S.tagFilter ? `（#${S.tagFilter}）` : '');
+  $('#results').innerHTML = res.slice(0,300).map(e => itemHTML(e, q)).join('') || '<div class="empty-note">見つかりませんでした</div>';
+}
+
+/* ---------- エディタ ---------- */
+function openEditor(opts){
+  let e = opts.id ? S.data.entries[opts.id] : null;
+  if (!e && opts.type === 'diary') e = diariesOn(opts.date)[0] || null;
+  S.cur = e ? { id:e.id, type:e.type, date:e.date, loaded:e.updated } : { id:newId(), type:opts.type, date:opts.date||null, loaded:0 };
+  fillEditor(e);
+  $('#editor').classList.remove('hidden');
+  $('#ed-scroll').scrollTop = 0;
+  history.pushState({ editor:true }, '');
+  if (!e) setTimeout(() => S.cur && (S.cur.type==='memo' ? $('#ed-title') : $('#ed-body')).focus(), 50);
+}
+function fillEditor(e){
+  const memo = S.cur.type === 'memo';
+  $('#ed-heading').textContent = memo ? 'メモ' : dateLabel(S.cur.date);
+  $('#ed-title').classList.toggle('hidden', !memo);
+  $('#ed-title').value = e?.title || '';
+  $('#ed-tags').value = (e?.tags||[]).map(t => '#'+t).join(' ');
+  $('#ed-body').value = e?.body || '';
+  autosize();
+  renderEdPhotos();
+}
+function refreshEditorIfStale(){
+  if (!S.cur || $('#editor').classList.contains('hidden')) return;
+  const e = S.data.entries[S.cur.id];
+  if (!e || e.updated <= (S.cur.loaded||0)) return;
+  const a = document.activeElement;
+  if (a && ['ed-title','ed-tags','ed-body'].includes(a.id)) return;
+  if (e.deleted) { closeEditorNow(); return; }
+  S.cur.loaded = e.updated; fillEditor(e);
+}
+function edInput(){
+  if (!S.cur || !S.data) return;
+  mutateCur(e => {
+    if (S.cur.type === 'memo') e.title = $('#ed-title').value;
+    e.body = $('#ed-body').value;
+    e.tags = parseTags($('#ed-tags').value);
+  });
+}
+function autosize(){ const t = $('#ed-body'); t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight, window.innerHeight*0.45) + 'px'; }
+function closeEditorNow(){
+  if (S.cur) {
+    const e = S.data?.entries[S.cur.id];
+    if (e && !e.deleted && isEmptyEntry(e)) removeEntry(e.id);
+  }
+  S.cur = null;
+  $('#editor').classList.add('hidden');
+  document.activeElement?.blur?.();
+  renderCurrent();
+  if (S.dirty) sync();
+}
+function renderEdPhotos(){
+  const e = S.cur && S.data.entries[S.cur.id];
+  const imgs = e?.images || [];
+  const box = $('#ed-photos'); box.innerHTML = '';
+  for (const id of imgs) {
+    const d = document.createElement('div'); d.className = 'thumb';
+    d.innerHTML = `<div class="ld">読込中…</div><button class="x" title="削除">✕</button>`;
+    d.querySelector('.x').onclick = () => {
+      if (!confirm('この写真を削除しますか？')) return;
+      mutateCur(x => x.images = (x.images||[]).filter(i => i!==id));
+      delFile(`img/${id}.bin`); renderEdPhotos();
+    };
+    box.appendChild(d);
+    loadImage(id).then(url => {
+      const img = document.createElement('img'); img.src = url; img.onclick = () => { $('#viewer img').src = url; $('#viewer').classList.remove('hidden'); };
+      d.querySelector('.ld').replaceWith(img);
+    }).catch(() => { d.querySelector('.ld').textContent = '読込失敗'; });
+  }
+}
+async function loadImage(id){
+  if (S.imgCache.has(id)) return S.imgCache.get(id);
+  const f = await getFile(`img/${id}.bin`);
+  if (!f) throw new Error('not found');
+  const bytes = await decBytes(S.key, f.bytes);
+  const url = URL.createObjectURL(new Blob([bytes], {type:'image/jpeg'}));
+  S.imgCache.set(id, url); return url;
+}
+function resizeImage(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight;
+      const s = Math.min(1, IMG_SIZES[imgSize] / Math.max(w, h)); w = Math.round(w*s); h = Math.round(h*s);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? b.arrayBuffer().then(ab => res(new Uint8Array(ab))) : rej(new Error('画像の変換に失敗しました')), 'image/jpeg', IMG_Q);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('この画像形式は読み込めません')); };
+    img.src = url;
+  });
+}
+async function addPhotos(files){
+  const note = $('#ed-note'), btn = $('#ed-addphoto');
+  btn.disabled = true;
+  let n = 0;
+  try {
+    for (const f of files) {
+      n++; note.textContent = `写真 ${n}/${files.length} を縮小・暗号化して保存中…`;
+      const jpg = await resizeImage(f);
+      const id = 'i' + newId();
+      await putFile(`img/${id}.bin`, await encBytes(S.key, jpg), null, 'add');
+      S.imgCache.set(id, URL.createObjectURL(new Blob([jpg], {type:'image/jpeg'})));
+      mutateCur(e => e.images = [ ...(e.images||[]), id ]);
+      renderEdPhotos();
+    }
+    note.textContent = sizeNote();
+  } catch(e){ note.textContent = '⚠ ' + e.message; }
+  finally { btn.disabled = false; }
+}
+
+/* ---------- イベント ---------- */
+$('#su-go').onclick = doSetup;
+$('#su-pw2').addEventListener('keydown', e => { if (e.key==='Enter') doSetup(); });
+$('#ul-go').onclick = doUnlock;
+$('#ul-pw').addEventListener('keydown', e => { if (e.key==='Enter') doUnlock(); });
+$('#ul-reset').onclick = ev => { ev.preventDefault();
+  if (!confirm('この端末に保存した接続設定（暗号化されたトークン）を削除します。日記データは消えません。よろしいですか？')) return;
+  localStorage.removeItem(LS_CFG); S.cfg = null; show('setup'); };
+$('#lock').onclick = lock;
+$('#status').onclick = () => { if (S.dirty) sync(); else bgPull(); };
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$('#cal-prev').onclick = () => { let [y,m] = S.month; m--; if (m<0){m=11;y--;} S.month=[y,m]; renderDiary(); };
+$('#cal-next').onclick = () => { let [y,m] = S.month; m++; if (m>11){m=0;y++;} S.month=[y,m]; renderDiary(); };
+$('#cal-today').onclick = () => openEditor({ type:'diary', date:ymd(new Date()) });
+$('#cal').onclick = ev => { const b = ev.target.closest('[data-date]'); if (b) openEditor({ type:'diary', date:b.dataset.date }); };
+$('#memo-new').onclick = () => openEditor({ type:'memo' });
+$('#main').addEventListener('click', ev => {
+  const t = ev.target.closest('.tag');
+  if (t) { ev.stopPropagation(); S.tagFilter = (S.tab==='search' && S.tagFilter===t.dataset.tag) ? null : t.dataset.tag; if (S.tab!=='search') setTab('search'); else renderSearch(); return; }
+  const it = ev.target.closest('.item'); if (it) openEditor({ id:it.dataset.id });
+});
+$('#q').addEventListener('input', renderSearch);
+$('#ed-title').addEventListener('input', edInput);
+$('#ed-tags').addEventListener('input', edInput);
+$('#ed-body').addEventListener('input', () => { edInput(); autosize(); });
+$('#ed-back').onclick = () => history.back();
+$('#ed-del').onclick = () => {
+  if (!confirm('この記事を削除しますか？（元に戻せません）')) return;
+  if (S.data.entries[S.cur.id]) removeEntry(S.cur.id);
+  history.back();
+};
+function sizeNote(){ return `長い辺を${IMG_SIZES[imgSize]}pxに縮小して保存`; }
+function renderSize(){ document.querySelectorAll('#ed-size button').forEach(b => b.classList.toggle('on', b.dataset.size===imgSize)); $('#ed-note').textContent = sizeNote(); }
+$('#ed-size').onclick = ev => { const b = ev.target.closest('[data-size]'); if (!b) return; imgSize = b.dataset.size; localStorage.setItem(LS_IMGSIZE, imgSize); renderSize(); };
+renderSize();
+$('#ed-addphoto').onclick = () => $('#ed-file').click();
+$('#ed-file').onchange = ev => { const fs = [...ev.target.files]; ev.target.value = ''; if (fs.length) addPhotos(fs); };
+$('#viewer').onclick = () => $('#viewer').classList.add('hidden');
+window.addEventListener('popstate', () => { if (!$('#viewer').classList.contains('hidden')) $('#viewer').classList.add('hidden'); if (!$('#editor').classList.contains('hidden')) closeEditorNow(); });
+document.addEventListener('visibilitychange', () => { if (!S.key) return; if (document.hidden) { if (S.dirty) sync(); } else bgPull(); });
+window.addEventListener('beforeunload', ev => { if (S.dirty) { sync(); ev.preventDefault(); ev.returnValue = ''; } });
+
+/* ---------- 起動 ---------- */
+if (!window.crypto?.subtle) {
+  document.body.innerHTML = '<div class="center"><p>このブラウザ（またはhttpでの表示）では暗号機能が使えません。https のページで開いてください。</p></div>';
+} else {
+  try { S.cfg = JSON.parse(localStorage.getItem(LS_CFG) || 'null'); } catch(e){ S.cfg = null; }
+  if (S.cfg && S.cfg.tok) { show('unlock'); } else show('setup');
+}
+</script>
+</body>
+</html>
