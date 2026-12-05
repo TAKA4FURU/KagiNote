@@ -133,9 +133,9 @@ mark{background:var(--mark);color:#222;border-radius:3px;padding:0 1px}
         </div>
       </details>
       <label>保存先リポジトリ（ユーザー名/リポジトリ名）</label>
-      <input id="su-repo" class="field" placeholder="TAKA4FURU/KagiNote-data" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input id="su-repo" class="field" placeholder="TAKA4FURU/KagiNote-data" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
       <label>GitHubトークン</label>
-      <input id="su-token" class="field" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input id="su-token" class="field" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
       <label>パスワード（8文字以上）</label>
       <input id="su-pw" class="field" type="password" autocomplete="new-password">
       <label>パスワード確認（はじめて作るときだけ）</label>
@@ -233,7 +233,7 @@ mark{background:var(--mark);color:#222;border-radius:3px;padding:0 1px}
 <script>
 'use strict';
 const APP = 'KagiNote';
-const VERSION = '0.3';
+const VERSION = '0.4';
 const ITER = 600000;              // PBKDF2 反復回数
 const LS_CFG = 'kaginote.cfg';
 const DATA_PATH = 'data/index.bin';
@@ -319,10 +319,18 @@ async function delFile(path){
 }
 
 /* ---------- 初期設定 ---------- */
+// iPhoneの日本語キーボード対策：全角・長音記号・見えない文字を半角に直す
+function normRepo(v){
+  return v.normalize('NFKC')
+    .replace(/[\u200B-\u200D\uFEFF\s]/g, '')
+    .replace(/[ーｰ‐‑‒–—―−]/g, '-')
+    .replace(/[／∕⁄]/g, '/')
+    .replace(/[＿]/g, '_');
+}
 async function doSetup(){
   const btn = $('#su-go');
-  const m = $('#su-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'').match(/^([\w.-]+)\/([\w.-]+)$/);
-  const tok = $('#su-token').value.trim(), pw = $('#su-pw').value, pw2 = $('#su-pw2').value;
+  const m = normRepo($('#su-repo').value).replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'').match(/^([\w.-]+)\/([\w.-]+)$/);
+  const tok = $('#su-token').value.normalize('NFKC').replace(/[\u200B-\u200D\uFEFF\s]/g,''), pw = $('#su-pw').value, pw2 = $('#su-pw2').value;
   if (!m) return msg('#su-msg','リポジトリは「ユーザー名/リポジトリ名」の形で入れてください', true);
   if (!tok) return msg('#su-msg','トークンを入れてください', true);
   if (!pw) return msg('#su-msg','パスワードを入れてください', true);
